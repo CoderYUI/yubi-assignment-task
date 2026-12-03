@@ -1,0 +1,12 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: bond-pricing-engine
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
