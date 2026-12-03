@@ -1,0 +1,39 @@
+[
+  {
+    "name": "5Y Semi-Annual Par Bond (30/360)",
+    "request": {
+      "issueDate": "2025-01-15",
+      "maturityDate": "2030-01-15",
+      "faceValue": 1000.00,
+      "couponRate": 0.06,
+      "frequency": "SEMI_ANNUAL",
+      "dayCount": "THIRTY_360"
+    },
+    "testYield": 0.06,
+    "expectedCleanPrice": 1000.000000
+  },
+  {
+    "name": "3Y Quarterly Discount Bond (ACT/360)",
+    "request": {
+      "issueDate": "2025-03-01",
+      "maturityDate": "2028-03-01",
+      "faceValue": 1000.00,
+      "couponRate": 0.045,
+      "frequency": "QUARTERLY",
+      "dayCount": "ACT_360"
+    },
+    "testYield": 0.065
+  },
+  {
+    "name": "10Y Annual Zero-Coupon Bond (ACT/365 Fixed)",
+    "request": {
+      "issueDate": "2025-01-01",
+      "maturityDate": "2035-01-01",
+      "faceValue": 1000.00,
+      "couponRate": 0.0,
+      "frequency": "ANNUAL",
+      "dayCount": "ACT_365_FIXED"
+    },
+    "testYield": 0.05
+  }
+]
