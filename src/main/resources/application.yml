@@ -4,6 +4,9 @@ server:
 spring:
   application:
     name: bond-pricing-engine
+  web:
+    resources:
+      static-locations: classpath:/static/,file:./frontend/
 
 management:
   endpoints:

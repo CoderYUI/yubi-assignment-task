@@ -6,6 +6,7 @@ COPY .mvn .mvn
 COPY mvnw .
 RUN mvn -B dependency:go-offline
 COPY src src
+COPY frontend src/main/resources/static
 RUN mvn -B package -DskipTests
 
 # Stage 2: Minimal JRE 17 runtime

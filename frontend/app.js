@@ -1,6 +1,6 @@
-// Replace with your live Render URL before deploying to Vercel:
-// e.g. "https://yubi-bond-pricing.onrender.com/api/v1"
-const API_BASE_URL = "http://localhost:8080/api/v1";
+const API_BASE_URL = window.location.protocol === "file:" || window.location.port === "5500"
+    ? "http://localhost:8080/api/v1"
+    : "/api/v1";
 
 let activeBondId = null;
 let lastCleanPrice = null;
