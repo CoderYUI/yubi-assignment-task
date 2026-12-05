@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>yubi / bond-pricing-engine</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+    <header class="ui-header">
+        <nav class="ui-container header-inner" aria-label="Main navigation">
+            <a class="ui-mono brand" href="#top">yubi / bond-pricing</a>
+            <div class="ui-nav">
+                <a href="#workspace">./workspace</a>
+                <a href="#schedule">./cashflows</a>
+                <span id="api-status" class="ui-status ui-status-info">Checking API...</span>
+                <button class="ui-button ui-button-secondary" id="theme-toggle" type="button">Theme</button>
+            </div>
+        </nav>
+    </header>
+
+    <main id="top" class="ui-container main-wrap">
+        <section class="intro">
+            <span class="ui-label">Problem 01 · Deterministic Fixed-Income Engine</span>
+            <h1>High-Precision Bond Pricing</h1>
+            <p class="intro-copy">
+                Deterministic <code>BigDecimal</code> valuation, ISDA day-count conventions, Newton-Raphson yield
+                solving,
+                and duration/convexity analytics.
+            </p>
+        </section>
+
+        <hr class="ui-rule" />
+
+        <!-- Top Live Metrics Strip -->
+        <section class="ui-grid metrics-strip">
+            <article class="ui-card ui-card-interactive ui-metric">
+                <div class="ui-metric-header">
+                    <span>Clean Price</span>
+                    <span class="ui-mono tag">PV - AI</span>
+                </div>
+                <div class="ui-metric-value" id="clean-price">—</div>
+                <div class="ui-metric-detail">Accrued: <span class="ui-mono" id="accrued-interest">—</span></div>
+            </article>
+
+            <article class="ui-card ui-card-interactive ui-metric">
+                <div class="ui-metric-header">
+                    <span>Dirty Price</span>
+                    <span class="ui-mono tag">Σ PV(CFᵢ)</span>
+                </div>
+                <div class="ui-metric-value" id="dirty-price">—</div>
+                <div class="ui-metric-detail">Active Bond: <span class="ui-mono" id="active-bond-id">none</span></div>
+            </article>
+
+            <article class="ui-card ui-card-interactive ui-metric">
+                <div class="ui-metric-header">
+                    <span>Macaulay Duration</span>
+                    <span class="ui-mono tag">YEARS</span>
+                </div>
+                <div class="ui-metric-value" id="mac-duration">—</div>
+                <div class="ui-metric-detail">
+                    Mod: <span class="ui-mono" id="mod-duration">—</span> · Conv: <span class="ui-mono"
+                        id="convexity">—</span>
+                </div>
+            </article>
+        </section>
+
+        <!-- Main Workspace Grid -->
+        <section id="workspace" class="workspace-grid">
+            <!-- 01: Bond Builder -->
+            <article class="ui-card panel">
+                <span class="ui-label">01 / Term Sheet</span>
+                <h2>Bond Definition</h2>
+                <form id="bond-form" class="stack">
+                    <div class="row">
+                        <label>
+                            <span class="field-label">Issue Date</span>
+                            <input class="ui-input ui-mono" type="date" id="issueDate" value="2025-01-15" required />
+                        </label>
+                        <label>
+                            <span class="field-label">Maturity Date</span>
+                            <input class="ui-input ui-mono" type="date" id="maturityDate" value="2030-01-15" required />
+                        </label>
+                    </div>
+                    <div class="row">
+                        <label>
+                            <span class="field-label">Face Value</span>
+                            <input class="ui-input ui-mono" type="number" id="faceValue" step="0.01" value="1000"
+                                required />
+                        </label>
+                        <label>
+                            <span class="field-label">Coupon Rate (0.06 = 6%)</span>
+                            <input class="ui-input ui-mono" type="number" id="couponRate" step="0.0001" value="0.06"
+                                required />
+                        </label>
+                    </div>
+                    <div class="row">
+                        <label>
+                            <span class="field-label">Coupon Frequency</span>
+                            <select class="ui-input ui-mono" id="frequency">
+                                <option value="SEMI_ANNUAL" selected>SEMI_ANNUAL (2/yr)</option>
+                                <option value="ANNUAL">ANNUAL (1/yr)</option>
+                                <option value="QUARTERLY">QUARTERLY (4/yr)</option>
+                            </select>
+                        </label>
+                        <label>
+                            <span class="field-label">Day-Count Convention</span>
+                            <select class="ui-input ui-mono" id="dayCount">
+                                <option value="THIRTY_360" selected>30/360 (ISDA)</option>
+                                <option value="ACT_360">ACT/360</option>
+                                <option value="ACT_365_FIXED">ACT/365 Fixed</option>
+                            </select>
+                        </label>
+                    </div>
+                    <button class="ui-button ui-button-primary" type="submit">Create Bond Instrument</button>
+                </form>
+                <div id="bond-created-info" class="info-banner hidden"></div>
+            </article>
+
+            <!-- 02: Pricing & Reverse Yield Solver -->
+            <article class="ui-card panel">
+                <span class="ui-label">02 / Valuation & Solver</span>
+                <h2>Price &amp; Yield-to-Maturity</h2>
+                <div class="stack">
+                    <div class="row">
+                        <label>
+                            <span class="field-label">Annual Yield (0.055 = 5.5%)</span>
+                            <input class="ui-input ui-mono" type="number" id="yieldInput" step="0.0001" value="0.055" />
+                        </label>
+                        <label>
+                            <span class="field-label">Settlement Date</span>
+                            <input class="ui-input ui-mono" type="date" id="settlementDate" value="2025-01-15" />
+                        </label>
+                    </div>
+                    <button class="ui-button ui-button-primary" id="price-btn" type="button" disabled>
+                        Calculate Price &amp; Risk
+                    </button>
+
+                    <hr class="ui-rule" />
+
+                    <span class="ui-label">Newton-Raphson + Bisection Fallback</span>
+                    <div class="row">
+                        <label>
+                            <span class="field-label">Market Clean Price</span>
+                            <input class="ui-input ui-mono" type="number" id="marketPriceInput" step="0.01"
+                                value="1021.60" />
+                        </label>
+                        <div class="align-end">
+                            <button class="ui-button ui-button-secondary full-btn" id="solve-yield-btn" type="button"
+                                disabled>
+                                Solve YTM
+                            </button>
+                        </div>
+                    </div>
+                    <div id="yield-solver-result" class="info-banner hidden"></div>
+                </div>
+            </article>
+
+            <!-- 03: Monotonicity Invariant & Elasticity -->
+            <article class="ui-card panel">
+                <span class="ui-label">03 / Invariants &amp; Impact</span>
+                <h2>Monotonicity &amp; Elasticity</h2>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Scenario</th>
+                                <th>Yield</th>
+                                <th>Clean Price</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sensitivity-body">
+                            <tr>
+                                <td colspan="3" class="muted">Price a bond to verify dP/dy &lt; 0</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <hr class="ui-rule" />
+
+                <span class="ui-label">Order-Size Price Elasticity</span>
+                <div class="stack">
+                    <div class="row">
+                        <label>
+                            <span class="field-label">Order Size</span>
+                            <input class="ui-input ui-mono" type="number" id="orderSize" value="500000" />
+                        </label>
+                        <label>
+                            <span class="field-label">Available Liquidity</span>
+                            <input class="ui-input ui-mono" type="number" id="availableLiquidity" value="5000000" />
+                        </label>
+                    </div>
+                    <button class="ui-button ui-button-secondary" id="elasticity-btn" type="button" disabled>
+                        Compute Adjusted Price
+                    </button>
+                    <div id="elasticity-result" class="info-banner hidden"></div>
+                </div>
+            </article>
+        </section>
+
+        <!-- 04: Cash Flow Schedule -->
+        <section id="schedule" class="ui-card panel schedule-panel">
+            <div class="schedule-header">
+                <div>
+                    <span class="ui-label">04 / Deterministic Schedule</span>
+                    <h2>Cash Flow Ledger</h2>
+                </div>
+                <span class="ui-mono tag" id="cf-count">0 cash flows</span>
+            </div>
+            <div class="table-wrap table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Payment Date</th>
+                            <th>Type</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cashflows-body">
+                        <tr>
+                            <td colspan="4" class="muted">Create a bond instrument to generate its schedule</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <div id="error-toast" class="ui-toast hidden"></div>
+    <script src="app.js"></script>
+</body>
+
+</html>
