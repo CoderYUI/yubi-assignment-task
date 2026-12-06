@@ -1,7 +1,7 @@
 **Submission Header:** Problem 1 – High-Precision Bond Pricing Engine  
-**Candidate Name:** Bhaskar Ojha
-**Institution & Roll Identifier:** VIT Bhopal University | 23BEY10012
-**GitHub Repository Link:** [https://github.com/CoderYUI/yubi-assignment-task]  
+**Candidate Name:** Bhaskar Ojha  
+**Institution & Roll Identifier:** VIT Bhopal University | 23BEY10012  
+**GitHub Repository Link:** https://github.com/CoderYUI/yubi-assignment-task  
 **Target Commit Hash:** 
 
 ## 1. Problem Definition
