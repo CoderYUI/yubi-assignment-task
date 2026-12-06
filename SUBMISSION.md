@@ -2,7 +2,7 @@
 **Candidate Name:** Bhaskar Ojha  
 **Institution & Roll Identifier:** VIT Bhopal University | 23BEY10012  
 **GitHub Repository Link:** https://github.com/CoderYUI/yubi-assignment-task  
-**Target Commit Hash:** 
+**Target Commit Hash:** 245e662aae6657c13ad3f467cc62445592c237b5
 
 ## 1. Problem Definition
 Construct a deterministic, high-throughput fixed-income pricing engine supporting term-sheet conventions, day-count fractions (`ACT/360`, `ACT/365 Fixed`, `30/360`), cash-flow schedules, yield-to-maturity (YTM) solving, duration/convexity risk metrics, and price elasticity of demand without IEEE-754 floating-point drift.
